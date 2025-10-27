@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Caja Chica</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: white;
+            color: #4facfe;
+            border-bottom: 3px solid #4facfe;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .operation-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .operation-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .operation-btn.active {
+            border-color: #4facfe;
+            background: #4facfe;
+            color: white;
+        }
+
+        .operation-btn.ingreso.active {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .operation-btn.egreso.active {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Sistema de Caja Chica</h1>
+            <p>Gestión de Caja Chica General y Auto</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('general')">Caja Chica General</button>
+            <button class="tab" onclick="switchTab('auto')">Caja Chica Auto</button>
+        </div>
+
+        <!-- CAJA CHICA GENERAL -->
+        <div id="general" class="tab-content active">
+            <div class="form-container">
+                <h2>📋 Caja Chica General</h2>
+                
+                <div class="operation-type">
+                    <div class="operation-btn ingreso active" onclick="setOperationType('general', 'ingreso')">
+                        ➕ Ingreso
+                    </div>
+                    <div class="operation-btn egreso" onclick="setOperationType('general', 'egreso')">
+                        ➖ Egreso
+                    </div>
+                </div>
+
+                <form id="generalForm">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="fechaGeneral">Fecha:</label>
+                            <input type="date" id="fechaGeneral" name="fecha" required>
+                        </div>
+                        <div class="form-col">
+                            <label for="notaGeneral">Nota/Concepto:</label>
+                            <input type="text" id="notaGeneral" name="nota" placeholder="Describe el movimiento" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="vendedorGeneral" id="vendedorLabelGeneral">Vendedor:</label>
+                            <input type="text" id="vendedorGeneral" name="vendedor" placeholder="Nombre del vendedor" required>
+                        </div>
+                        <div class="form-col">
+                            <label for="clienteGeneral">Cliente:</label>
+                            <input type="text" id="clienteGeneral" name="cliente" placeholder="Nombre del cliente" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="valorGeneral">Valor ($):</label>
+                            <input type="number" id="valorGeneral" name="valor" step="0.01" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">💾 Registrar Movimiento</button>
+                </form>
+
+                <div id="successGeneral" class="success-message"></div>
+                <div id="errorGeneral" class="error-message"></div>
+            </div>
+        </div>
+
+        <!-- CAJA CHICA AUTO -->
+        <div id="auto" class="tab-content">
+            <div class="form-container">
+                <h2>🚗 Caja Chica Auto</h2>
+                
+                <div class="operation-type">
+                    <div class="operation-btn ingreso active" onclick="setOperationType('auto', 'ingreso')">
+                        ➕ Ingreso
+                    </div>
+                    <div class="operation-btn egreso" onclick="setOperationType('auto', 'egreso')">
+                        ➖ Egreso
+                    </div>
+                </div>
+
+                <form id="autoForm">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="fechaAuto">Fecha:</label>
+                            <input type="date" id="fechaAuto" name="fecha" required>
+                        </div>
+                        <div class="form-col">
+                            <label for="notaAuto">Nota/Concepto:</label>
+                            <input type="text" id="notaAuto" name="nota" placeholder="Describe el movimiento" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="autoIngresoFields">
+                        <div class="form-col">
+                            <label for="vendedorAuto">Vendedor:</label>
+                            <input type="text" id="vendedorAuto" name="vendedor" placeholder="Nombre del vendedor">
+                        </div>
+                        <div class="form-col">
+                            <label for="clienteAuto">Cliente:</label>
+                            <input type="text" id="clienteAuto" name="cliente" placeholder="Nombre del cliente">
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="autoEgresoFields" style="display: none;">
+                        <div class="form-col">
+                            <label for="destinatarioAuto">A quién se le da:</label>
+                            <input type="text" id="destinatarioAuto" name="destinatario" placeholder="Nombre de quien recibe">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label for="valorAuto">Valor ($):</label>
+                            <input type="number" id="valorAuto" name="valor" step="0.01" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">💾 Registrar Movimiento</button>
+                </form>
+
+                <div id="successAuto" class="success-message"></div>
+                <div id="errorAuto" class="error-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración del Google Apps Script
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7bMvRs4T0KJ1yHVAa_VT1teLk-m7KFfYvDx-9rK5SGXIMLFw_LEF15D-E4bB4k6V9Ew/exec';
+        
+        // Variables globales
+        let currentTab = 'general';
+        let operationType = {
+            general: 'ingreso',
+            auto: 'ingreso'
+        };
+
+        // Inicializar fechas con el día actual
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaGeneral').value = today;
+            document.getElementById('fechaAuto').value = today;
+
+            // Configurar formularios
+            document.getElementById('generalForm').addEventListener('submit', handleGeneralSubmit);
+            document.getElementById('autoForm').addEventListener('submit', handleAutoSubmit);
+        });
+
+        // Cambiar entre pestañas
+        function switchTab(tabName) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            currentTab = tabName;
+        }
+
+        // Cambiar tipo de operación
+        function setOperationType(tab, type) {
+            operationType[tab] = type;
+            
+            // Actualizar botones
+            const container = document.getElementById(tab);
+            container.querySelectorAll('.operation-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Actualizar campos según el tipo de operación
+            if (tab === 'general') {
+                const label = document.getElementById('vendedorLabelGeneral');
+                if (type === 'egreso') {
+                    label.textContent = 'A quién se le da:';
+                    document.getElementById('vendedorGeneral').placeholder = 'Nombre de quien recibe';
+                } else {
+                    label.textContent = 'Vendedor:';
+                    document.getElementById('vendedorGeneral').placeholder = 'Nombre del vendedor';
+                }
+            } else if (tab === 'auto') {
+                const ingresoFields = document.getElementById('autoIngresoFields');
+                const egresoFields = document.getElementById('autoEgresoFields');
+                
+                if (type === 'egreso') {
+                    ingresoFields.style.display = 'none';
+                    egresoFields.style.display = 'flex';
+                    // Quitar required de campos de ingreso
+                    document.getElementById('vendedorAuto').required = false;
+                    document.getElementById('clienteAuto').required = false;
+                    document.getElementById('destinatarioAuto').required = true;
+                } else {
+                    ingresoFields.style.display = 'flex';
+                    egresoFields.style.display = 'none';
+                    // Agregar required a campos de ingreso
+                    document.getElementById('vendedorAuto').required = true;
+                    document.getElementById('clienteAuto').required = true;
+                    document.getElementById('destinatarioAuto').required = false;
+                }
+            }
+        }
+
+        // Manejar envío del formulario general
+        async function handleGeneralSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = {
+                fecha: formData.get('fecha'),
+                nota: formData.get('nota'),
+                vendedor: formData.get('vendedor'),
+                cliente: formData.get('cliente'),
+                valor: parseFloat(formData.get('valor')),
+                tipo: operationType.general,
+                hoja: 'General'
+            };
+
+            await submitToSheet(data, 'successGeneral', 'errorGeneral');
+            if (document.getElementById('successGeneral').style.display !== 'none') {
+                event.target.reset();
+                document.getElementById('fechaGeneral').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        // Manejar envío del formulario auto
+        async function handleAutoSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = {
+                fecha: formData.get('fecha'),
+                nota: formData.get('nota'),
+                valor: parseFloat(formData.get('valor')),
+                tipo: operationType.auto,
+                hoja: 'Auto'
+            };
+
+            if (operationType.auto === 'ingreso') {
+                data.vendedor = formData.get('vendedor');
+                data.cliente = formData.get('cliente');
+            } else {
+                data.destinatario = formData.get('destinatario');
+            }
+
+            await submitToSheet(data, 'successAuto', 'errorAuto');
+            if (document.getElementById('successAuto').style.display !== 'none') {
+                event.target.reset();
+                document.getElementById('fechaAuto').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        // Enviar datos a Google Sheets
+        async function submitToSheet(data, successId, errorId) {
+            try {
+                // Ocultar mensajes previos
+                document.getElementById(successId).style.display = 'none';
+                document.getElementById(errorId).style.display = 'none';
+
+                // Mostrar indicador de carga (opcional)
+                const submitBtn = event.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = '⏳ Guardando...';
+                submitBtn.disabled = true;
+
+                // Enviar datos al Google Apps Script
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Importante para Google Apps Script
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                // Como usamos no-cors, asumimos éxito si no hay error
+                showMessage(successId, `✅ Registro guardado exitosamente en Caja Chica ${data.hoja}`);
+                
+                // Restaurar botón
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage(errorId, '❌ Error al guardar el registro. Verifica tu conexión e inténtalo de nuevo.');
+                
+                // Restaurar botón
+                const submitBtn = event.target.querySelector('button[type="submit"]');
+                submitBtn.textContent = '💾 Registrar Movimiento';
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Mostrar mensaje
+        function showMessage(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
